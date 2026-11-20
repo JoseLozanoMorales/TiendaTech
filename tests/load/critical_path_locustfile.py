@@ -7,7 +7,7 @@ direccion y metodo de pago, y solo entonces entra al bucle de la tarea. No
 depende de datos precargados de usuario -- pero SI depende de catalogo de
 referencia (ciudades/provincias, tipos de metodo de pago, y stock real en
 inventario.inventario_producto) que no viene poblado por defecto en un stack
-recien levantado; ver tests/load/README.md para los dos prerequisitos:
+recien levantado; los dos prerequisitos están en docs/db/:
 docs/db/seed-ecuador-mobile-checkout.sql (ciudades/provincias/metodos de
 pago) y docs/db/seed-inventario-stock.sql (stock de inventario; sin el,
 "agregar al carrito" falla con 409 aunque productos.producto.stock muestre

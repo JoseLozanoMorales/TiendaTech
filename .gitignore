@@ -31,41 +31,6 @@ tests/e2e-web/playwright-report/
 tests/e2e-web/test-results/
 __pycache__/
 
-# Paso 8: los bancos y artefactos detallados contienen credenciales/JWT
-# sintéticos o archivos voluminosos de trabajo. Solo se versiona la evidencia
-# consolidada y sanitizada de la campaña correctiva oficial.
-experiments/paso8/resultados-reales/**
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/
-experiments/paso8/resultados-reales/correctiva-20260905-final-v2/**
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/experimento_real_crudo.csv
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/checksums.txt
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/preflight.json
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/piloto-basal/
-experiments/paso8/resultados-reales/correctiva-20260905-final-v2/piloto-basal/**
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/piloto-basal/piloto-2pc.json
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/piloto-basal/piloto-saga.json
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/rampa-readiness/
-experiments/paso8/resultados-reales/correctiva-20260905-final-v2/rampa-readiness/**
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/rampa-readiness/rampa-readiness.json
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/analisis/
-!experiments/paso8/resultados-reales/correctiva-20260905-final-v2/analisis/**
-!experiments/paso8/resultados-reales/oficial-v4-20260904/
-experiments/paso8/resultados-reales/oficial-v4-20260904/**
-!experiments/paso8/resultados-reales/oficial-v4-20260904/checksums.txt
-!experiments/paso8/resultados-reales/oficial-v4-20260904/experimento_real_crudo.csv
-!experiments/paso8/resultados-reales/oficial-v4-20260904/analisis/
-!experiments/paso8/resultados-reales/oficial-v4-20260904/analisis/**
-!tests/load/results/
-tests/load/results/*
-!tests/load/results/checksums.txt
-# Punto 14: se versionan los CSV crudos de cada campaña (junto a su
-# checksum en checksums.txt) para que la verificación de integridad de
-# datos corra sobre un checkout limpio de CI, no solo en local. Los .html
-# (reportes completos de Locust, ~1 MB cada uno) se quedan fuera para no
-# abultar el árbol -- no forman parte de lo que campaign_checksums.py
-# checksumea de todas formas.
-!tests/load/results/*.csv
-
 # Punto 37 (Higiene del repositorio): estos artefactos pesados ya no se
 # versionan. Se publican como adjuntos de la versión etiquetada (ver enlaces
 # en README.md, release/README.md y Apps/mobile/README.md) en vez de vivir en

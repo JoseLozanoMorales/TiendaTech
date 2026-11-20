@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const root = resolve(app, '../../../..')
-const output = resolve(root, 'docs/experimentos/resultados/iso25010/complejidad')
+const output = resolve(root, 'tmp/quality/complexity')
 const eslint = new ESLint({ cwd: app })
 const results = await eslint.lintFiles(['.'])
 const totals = results.reduce((sum, result) => ({

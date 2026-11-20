@@ -1,6 +1,0 @@
-Method,Name,Error,Occurrences
-GET,GET /api/provincias,HTTPError('429 Client Error:  for url: GET /api/provincias'),119
-GET,GET /api/productos,CatchResponseError('backend error: 503'),148
-GET,GET /api/categorias,HTTPError('429 Client Error:  for url: GET /api/categorias'),278
-GET,GET /api/marcas,HTTPError('429 Client Error:  for url: GET /api/marcas'),287
-GET,GET /api/productos,HTTPError('429 Client Error:  for url: GET /api/productos'),637

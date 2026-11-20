@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const root = resolve(app, '../../../..')
-const output = resolve(root, 'docs/experimentos/resultados/iso25010/complejidad')
+const output = resolve(root, 'tmp/quality/complexity')
 // Zero reports every function, including complexity 1. Inline directives must
 // not suppress this measurement. Tests and tooling are outside production src.
 const eslint = new ESLint({

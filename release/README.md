@@ -12,8 +12,7 @@ en [Firma de distribución](FIRMA-DISTRIBUCION.md). La instalación histórica e
 dos dispositivos corresponde a un APK local anterior (`9da16724...`) y se
 mantiene diferenciada. El binario distribuido exacto (`b1e622a2...`) fue
 instalado e iniciado posteriormente en otros dos dispositivos; la evidencia
-automatizada y visual está en
-`docs/evidencias/firma-release-jose/dispositivos-apk-publicado/`.
+automatizada y visual se conserva en el archivo histórico de Aplicaciones Distribuidas.
 
 ## Paquete debug histórico
 

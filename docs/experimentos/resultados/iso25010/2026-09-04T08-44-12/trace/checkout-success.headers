@@ -1,7 +1,0 @@
-HTTP/1.1 201 
-Location: http://tiendatech-pedidos:8083/api/ordenes/1001604
-X-Trace-Id: iso25010-20260904-compra-user2-v2
-Date: Fri, 04 Sep 2026 14:24:14 GMT
-Content-Type: application/json
-Transfer-Encoding: chunked
-

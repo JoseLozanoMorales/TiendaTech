@@ -1,5 +1,5 @@
 param(
-    [string]$OutputDirectory = "docs/experimentos/resultados/iso25010/complejidad"
+    [string]$OutputDirectory = "tmp/quality/complexity"
 )
 
 $ErrorActionPreference = "Stop"
@@ -7,7 +7,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $onWindows = $env:OS -eq "Windows_NT"
 $wrapperPath = if ($onWindows) { "Apps/web/frontend/mvnw.cmd" } else { "Apps/web/frontend/mvnw" }
 $mvnw = Join-Path $root $wrapperPath
-$ruleset = Join-Path $root "docs/experimentos/pmd-cyclomatic-ruleset.xml"
+$ruleset = Join-Path $root "scripts/pmd-cyclomatic-ruleset.xml"
 $repository = Join-Path ([System.IO.Path]::GetTempPath()) "tiendatech-pmd-m2"
 $pmdLib = Join-Path ([System.IO.Path]::GetTempPath()) "tiendatech-pmd-lib"
 $output = Join-Path $root $OutputDirectory

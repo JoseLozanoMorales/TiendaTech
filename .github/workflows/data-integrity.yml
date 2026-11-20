@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   data-integrity:
-    name: Integridad de todos los datos CSV y TSV
+    name: Integridad del repositorio y de la distribución
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,18 +22,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Comprobar que el verificador detecta alteraciones y ausencias
-        run: python -m unittest discover -s scripts -p test_data_checksums.py -v
-      - name: Verificar inventario completo y sumas publicadas
-        run: python scripts/check_data_checksums.py
-      - name: Probar detección de alteraciones en campañas
-        run: python -m unittest discover -s experiments/paso8 -p test_campaign_checksums.py -v
-      - name: Verificar manifiestos de campañas sobre checkout limpio
-        run: python experiments/paso8/campaign_checksums.py
-      - name: Probar detección de alteraciones en evidencia adicional (trazas, oráculos, JSON sueltos)
-        run: python -m unittest discover -s scripts -p test_check_raw_evidence_checksums.py -v
-      - name: Verificar checksums de evidencia adicional sin manifiesto propio
-        run: python scripts/check_raw_evidence_checksums.py
+      - name: Probar el verificador de resultados de carga
+        run: python -m unittest discover -s tests/load -p test_campaign_checksums.py -v
       - name: Probar detección de BOM UTF-8 (falsos positivos y casos límite)
         run: python -m unittest discover -s scripts -p test_check_no_bom.py -v
       - name: Verificar ausencia de BOM UTF-8 en archivos versionados

@@ -69,6 +69,6 @@ Get-ChildItem (Join-Path $results "$OutputPrefix*.csv") -ErrorAction SilentlyCon
 }
 
 # Sellar también resultados de una corrida fallida, conservando su código de salida.
-& $pythonCmd (Join-Path $PSScriptRoot "../../experiments/paso8/campaign_checksums.py") --directory $results --write
+& $pythonCmd (Join-Path $PSScriptRoot "campaign_checksums.py") --directory $results --write
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 exit $loadExitCode

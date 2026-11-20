@@ -1,3 +1,0 @@
-# Conservar los bytes de las copias verificadas también en clones de Windows.
-*.csv text eol=lf
-*.json text eol=lf

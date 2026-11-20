@@ -58,91 +58,6 @@ jobs:
           path: services/*/target/openapi/*.json
           if-no-files-found: ignore
 
-  manuscript-quality:
-    name: Validar evidencia y compilar manuscrito (E4)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Descargar código con historial completo
-        uses: actions/checkout@v4
-        with:
-          # fetch-depth: 0 es obligatorio aquí: el validador resuelve commits
-          # históricos citados en el manuscrito (no solo HEAD). Un clon
-          # superficial (el default) haría que git no encuentre esos objetos
-          # y el validador reportaría como "archivo inexistente" algo que sí
-          # existe, solo que fuera del historial descargado.
-          fetch-depth: 0
-
-      - name: Validar referencias de evidencia citadas en el manuscrito
-        run: python3 scripts/validate_evidence_refs.py
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: scripts/requirements.txt
-
-      - name: Instalar dependencias de verificacion bibliografica
-        run: pip install -r scripts/requirements.txt
-
-      # Punto 26: sin esto, un DOI que deje de resolver a la obra correcta
-      # (o una entrada nueva mal transcrita) pasa a produccion sin que nadie
-      # lo note hasta que alguien la lea a mano en el PDF impreso.
-      - name: Probar que el verificador rechaza DOI duplicados
-        shell: bash
-        run: |
-          set -euo pipefail
-          fixture="$(mktemp --suffix=.bib)"
-          output="$RUNNER_TEMP/duplicate-doi-evidence.json"
-          log="$RUNNER_TEMP/duplicate-doi.log"
-          trap 'rm -f "$fixture" "$output" "$log"' EXIT
-          cat > "$fixture" <<'BIB'
-          @article{primera,
-            title = {Primera entrada},
-            author = {Equipo TiendaTech},
-            year = {2026},
-            doi = {10.1000/duplicado}
-          }
-          @article{segunda,
-            title = {Segunda entrada},
-            author = {Equipo TiendaTech},
-            year = {2026},
-            doi = {10.1000/DUPLICADO}
-          }
-          BIB
-          if python3 scripts/verify_bibliography_dois.py \
-              --bib "$fixture" --output "$output" > "$log" 2>&1; then
-            echo "::error::El verificador acepto dos claves con el mismo DOI"
-            exit 1
-          fi
-          grep -Fq "ERROR: DOI duplicados en la bibliografia" "$log"
-          test ! -e "$output"
-
-      - name: Verificar DOI de la bibliografia contra Crossref/DataCite
-        run: python3 scripts/verify_bibliography_dois.py
-
-      - name: Conservar la evidencia de verificacion de DOI
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: verificacion-doi-bibliografia
-          path: docs/entrega4/cierre/verificacion-doi-bibliografia.json
-          if-no-files-found: ignore
-
-      - name: Compilar PFC4.tex (imagen TeX Live completa; latexmk resuelve pdflatex/biber)
-        uses: xu-cheng/latex-action@v4
-        with:
-          root_file: PFC4.tex
-          working_directory: docs/entrega4
-
-      - name: Conservar el PDF compilado como artefacto
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: PFC4-compilado
-          path: docs/entrega4/PFC4.pdf
-          if-no-files-found: ignore
-
   backend-complexity:
     name: Complejidad ciclomatica del backend (PMD)
     runs-on: ubuntu-latest
@@ -163,7 +78,7 @@ jobs:
       - name: Fallar si algun metodo alcanza el umbral (>=10)
         shell: pwsh
         run: |
-          $rows = Import-Csv docs/experimentos/resultados/iso25010/complejidad/summary.csv
+          $rows = Import-Csv tmp/quality/complexity/summary.csv
           $rows | Format-Table -AutoSize
           $incumple = $rows | Where-Object { $_.status -ne "CUMPLE" }
           if ($incumple) {
@@ -176,7 +91,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pmd-complejidad
-          path: docs/experimentos/resultados/iso25010/complejidad/
+          path: tmp/quality/complexity/
           if-no-files-found: ignore
   coverage-java:
     name: Cobertura Java (JaCoCo) - ${{ matrix.nombre }}
@@ -267,28 +182,19 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: jacoco-*
-          path: docs/evidencias/cobertura
+          path: tmp/quality/coverage
           merge-multiple: true
-      # Punto 15 de la guia de cierre: el docente marco que verificar_umbral.py
-      # no se invocaba en ningun workflow y que los XML de cobertura no se
-      # regeneraban en CI. Los jobs coverage-java/coverage-armado-ia de arriba
-      # corren mvn test / pytest --cov de verdad en esta misma corrida (no
-      # reusan los XML versionados en el repo), y este job verifica el umbral
-      # contra esos reportes recien generados. Es deliberadamente no
-      # bloqueante (continue-on-error) porque 7 de 8 servicios estan hoy por
-      # debajo del 70% real y un gate duro dejaria el pipeline en rojo
-      # permanente mientras crece la suite de pruebas.
       - name: Verificar umbral de cobertura contra los reportes de esta corrida
         id: umbral
         continue-on-error: true
-        run: python3 docs/evidencias/cobertura/verificar_umbral.py --salida informe-umbral-70-ci.json
+        run: python3 scripts/verificar_umbral.py --reportes tmp/quality/coverage --salida informe-umbral-70-ci.json
       - name: Anotar resultado del umbral en el resumen del job
         run: |
           cat informe-umbral-70-ci.json
           if [ "${{ steps.umbral.outcome }}" = "success" ]; then
             echo "::notice::Umbral de 70% de cobertura: CUMPLE en todos los servicios (corrida en vivo)."
           else
-            echo "::warning::Umbral de 70% de cobertura: NO CUMPLE todavia en uno o mas servicios (corrida en vivo; meta declarada, no bloqueante mientras crece la suite; ver docs/evidencias/cobertura/README.md)."
+            echo "::warning::Umbral de 70% de cobertura: NO CUMPLE todavia en uno o mas servicios (corrida en vivo; meta declarada, no bloqueante mientras crece la suite)."
           fi
       - name: Conservar el informe de umbral de esta corrida
         if: always()
@@ -317,7 +223,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: pmd-complejidad
-          path: docs/experimentos/resultados/iso25010/complejidad/
+          path: tmp/quality/complexity/
       - name: Measure web cyclomatic complexity (maximum <10)
         working-directory: Apps/web/frontend/webapp
         run: npm run complexity:report
@@ -331,10 +237,10 @@ jobs:
         with:
           name: web-static-analysis
           path: |
-            docs/experimentos/resultados/iso25010/complejidad/summary.csv
-            docs/experimentos/resultados/iso25010/complejidad/webapp-complexity.json
-            docs/experimentos/resultados/iso25010/complejidad/webapp-eslint.json
-            docs/experimentos/resultados/iso25010/complejidad/webapp-eslint-summary.csv
+            tmp/quality/complexity/summary.csv
+            tmp/quality/complexity/webapp-complexity.json
+            tmp/quality/complexity/webapp-eslint.json
+            tmp/quality/complexity/webapp-eslint-summary.csv
           if-no-files-found: error
       - name: Check web and test TypeScript types
         if: ${{ !cancelled() }}
@@ -598,7 +504,7 @@ jobs:
         uses: actions/checkout@v4
 
       # Punto 5: docker-compose.yml ya no monta ni aplica docs/db/schema.sql
-      # en tiendatech-crdb-init (ver docs/db/README.md). Este job levanta un
+      # en tiendatech-crdb-init (ver services/*/src/main/resources/db/migration/). Este job levanta un
       # cluster CockroachDB realmente vacio -- sin schema.sql, sin seeds -- y
       # arranca los seis microservicios que tienen esquema propio; Compose
       # resuelve solo sus dependencias reales (crdb-1/2/3, crdb-init,
