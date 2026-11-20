@@ -1,11 +1,8 @@
 name: Publicar imágenes Docker
 
 on:
+  # Publicar imágenes solo cuando se solicite desde GitHub Actions.
   workflow_dispatch:
-  workflow_run:
-    workflows: ["CI-CD quality gate"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read

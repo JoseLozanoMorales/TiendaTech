@@ -44,7 +44,7 @@ y prepara un catálogo con existencias. Los scripts de datos de prueba están en
 
 - [Código de Android](Apps/mobile/) e [instalación del APK publicado](release/README.md).
 - [Despliegue en EC2](docs/despliegue-ec2.md) con `docker-compose.prod.yml` y Caddy.
-- [GitHub Actions](.github/workflows/) ejecuta las verificaciones técnicas y automatiza la publicación de imágenes y el despliegue.
+- [GitHub Actions](.github/workflows/) ejecuta las verificaciones técnicas. La publicación de imágenes y el despliegue se activan manualmente. El servidor anterior fue retirado y el workflow de despliegue requiere configurar un nuevo destino antes de utilizarse.
 
 ## Equipo
 

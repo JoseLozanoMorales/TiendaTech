@@ -1,21 +1,12 @@
 name: Desplegar en producción
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docker-compose.prod.yml"
-      - "deploy/**"
-      - ".github/workflows/deploy-production.yml"
+  # El servidor anterior fue retirado. El despliegue requiere ejecución manual.
   workflow_dispatch:
     inputs:
       image_tag:
         description: Etiqueta de imágenes que se desplegará (hash corto del commit publicado)
         required: true
-  workflow_run:
-    workflows: ["Publicar imágenes Docker"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
