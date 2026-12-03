@@ -6,6 +6,7 @@ import AdminView from './views/AdminView'
 import BuilderView from './views/BuilderView'
 import CartView from './views/CartView'
 import CatalogView from './views/CatalogView'
+import SiteFooter from './views/SiteFooter'
 import InicioView from './views/InicioView'
 import CheckoutView from './views/CheckoutView'
 import InvoiceView from './views/InvoiceView'
@@ -83,6 +84,6 @@ export default function App() {
       <Route path="/trabajador" element={<WorkerView />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main>
-    <footer>© 2026 TiendaTech · Arquitectura de microservicios</footer>
+    <SiteFooter />
   </div>
 }

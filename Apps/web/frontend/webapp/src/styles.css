@@ -70,3 +70,26 @@ footer { padding:22px;text-align:center;border-top:1px solid var(--line,#e4e8ef)
 .armado-rec-actions{display:flex;gap:10px;margin-top:16px}
 .armado-no-mejora{margin-top:14px}
 @media(max-width:900px){.armado-analysis{padding:0 16px}.armado-result{grid-template-columns:1fr;padding:20px}.armado-score{flex-direction:row;justify-content:center;gap:12px}.armado-analysis-head{flex-direction:column;align-items:stretch}}
+/* Pie de página de la tienda */
+.site-footer { padding: 0; text-align: left; border-top: 0; background: #180b32; color: #d9d0f5; font-size: 15px; }
+.site-footer-wrap { width: min(1280px, calc(100% - clamp(40px, 10vw, 160px))); margin-inline: auto; }
+.site-footer-ayuda { background: linear-gradient(120deg, #7a4bd3, #5c3bb0); color: #fff; padding: 28px 0; }
+.site-footer-ayuda .site-footer-wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.site-footer-kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.site-footer-lema { margin: 4px 0 0; font: 800 clamp(20px, 2.2vw, 26px) Manrope; }
+.site-footer-ayuda-acciones { display: flex; gap: 12px; flex-wrap: wrap; }
+.site-footer-boton { padding: 12px 20px; border-radius: 10px; background: #fff; color: #5c3bb0; font-weight: 700; white-space: nowrap; }
+.site-footer-boton.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #ffffffa0; }
+.site-footer-boton:hover { opacity: .9; }
+.site-footer-cols { display: grid; grid-template-columns: minmax(220px, 1.5fr) repeat(auto-fit, minmax(150px, 1fr)); gap: 40px; padding: 56px 0; }
+.site-footer-cols h2 { margin: 0 0 16px; font: 800 13px Manrope; letter-spacing: .12em; text-transform: uppercase; color: #b9a6ff; }
+.site-footer-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.site-footer nav { display: block; }
+.site-footer nav a, .site-footer-cols a { color: #d9d0f5; font-weight: 500; }
+.site-footer nav a:hover, .site-footer-cols a:hover { color: #fff; }
+.site-footer-marca .brand { color: #fff; }
+.site-footer-marca p { margin: 14px 0 0; color: #b9add6; max-width: 32ch; line-height: 1.5; }
+.site-footer-redes { display: flex !important; gap: 14px !important; margin-top: 18px !important; }
+.site-footer-dato { display: block; font-size: 12px; color: #9d90c4; }
+.site-footer-legal { border-top: 1px solid #2f1f55; padding: 18px 0; font-size: 13px; color: #9d90c4; }
+@media (max-width: 720px) { .site-footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; } .site-footer-marca { grid-column: 1 / -1; } }
