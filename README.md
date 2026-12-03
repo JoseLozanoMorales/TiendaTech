@@ -54,3 +54,4 @@ y prepara un catálogo con existencias. Los scripts de datos de prueba están en
 | Jeremy Ruperto Gaibor Rodríguez | `JeremyGaibor` |
 | Andy Paul Sánchez Pilaloa | `AndySanchez2004` |
 | José Alejandro Lozano Morales | `JoseLozanoMorales` |
+| Castro Lopez Pedro Leonardo | `LEO23as` |
