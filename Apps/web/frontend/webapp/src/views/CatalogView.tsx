@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../services/api'
 import { field, imageFallback, productId, productImage, productName, productPrice, Row, rowId, money } from './shared'
 
@@ -8,7 +8,9 @@ const PAGE_SIZE = 12
 export default function CatalogView() {
   const [products, setProducts] = useState<Row[]>([])
   const [categories, setCategories] = useState<Row[]>([])
-  const [selected, setSelected] = useState<number | null>(null)
+  const [params] = useSearchParams()
+  const initialCategory = useRef(Number(params.get('categoria')) || null)
+  const [selected, setSelected] = useState<number | null>(initialCategory.current)
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(true)
@@ -52,7 +54,7 @@ export default function CatalogView() {
 
   useEffect(() => {
     void api<Row[]>('/api/categorias').then(setCategories).catch(() => setCategories([]))
-    void loadProducts(null, 0, false)
+    void loadProducts(initialCategory.current, 0, false)
   }, [loadProducts])
 
   const loadMore = useCallback(() => {

@@ -6,6 +6,7 @@ import AdminView from './views/AdminView'
 import BuilderView from './views/BuilderView'
 import CartView from './views/CartView'
 import CatalogView from './views/CatalogView'
+import InicioView from './views/InicioView'
 import CheckoutView from './views/CheckoutView'
 import InvoiceView from './views/InvoiceView'
 import LoginView from './views/LoginView'
@@ -63,11 +64,12 @@ export default function App() {
   return <div className={`app-shell${dark ? ' dark' : ''}`}>
     <header className="topbar">
       <Link className="brand" to="/"><span>TT</span> TiendaTech</Link>
-      <nav aria-label="Navegación principal"><Link to="/">Productos</Link><Link to="/armado">Arma tu PC</Link><Link to="/carrito">Carrito</Link>{isAdmin(user) && <Link to="/admin">Administración</Link>}</nav>
+      <nav aria-label="Navegación principal"><Link to="/catalogo">Productos</Link><Link to="/armado">Arma tu PC</Link><Link to="/carrito">Carrito</Link>{isAdmin(user) && <Link to="/admin">Administración</Link>}</nav>
       <div className="actions"><button className="icon-button" type="button" aria-label={dark ? 'Usar tema claro' : 'Usar tema oscuro'} onClick={toggleTheme}>{dark ? '☀' : '☾'}</button>{user ? <><Link className="text-button" to="/cuenta">{user.nombre || user.usuario || 'Mi cuenta'}</Link><button className="text-button" type="button" onClick={logout}>Salir</button></> : <Link className="button small" to="/login">Ingresar</Link>}</div>
     </header>
     <main><Routes>
-      <Route path="/" element={<CatalogView />} />
+      <Route path="/" element={<InicioView />} />
+      <Route path="/catalogo" element={<CatalogView />} />
       <Route path="/login" element={<LoginView onSessionChanged={() => setUser(getUser())} />} />
       <Route path="/producto/:id" element={<ProductDetailView />} />
       <Route path="/carrito" element={<CartView />} />

@@ -67,6 +67,15 @@ describe('Catálogo: listado y búsqueda', () => {
     ))
   })
 
+  it('abre filtrado por la categoría que llega en la dirección', async () => {
+    mockApi({ '/api/productos/por-categoria': [producto(9, 'Memoria RAM 16GB')] })
+    render(<MemoryRouter initialEntries={['/catalogo?categoria=2']}><CatalogView /></MemoryRouter>)
+
+    expect(await screen.findByText('Memoria RAM 16GB')).toBeInTheDocument()
+    expect(api).toHaveBeenCalledWith('/api/productos/por-categoria?categoriaId=2&page=0&size=12')
+    expect(screen.getByRole('button', { name: 'Memorias' })).toHaveClass('active')
+  })
+
   it('muestra el estado vacío cuando no hay productos', async () => {
     mockApi({ '/api/productos?': [] })
     openCatalog()
