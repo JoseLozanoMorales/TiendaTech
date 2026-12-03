@@ -12,8 +12,8 @@ interface VitrinaProps {
   enlace: string
   /** Texto de la etiqueta de cada tarjeta (categoría o tipo de pieza) */
   etiqueta: string
-  /** Icono que se ve en las tarjetas vacías */
-  icono: string
+  /** Fotos de muestra para las tarjetas mientras no hay productos */
+  fotos: string[]
   /** Mensaje cuando todavía no hay productos en la sección */
   vacio: string
   oscura?: boolean
@@ -22,7 +22,7 @@ interface VitrinaProps {
 const TARJETAS_VACIAS = 5
 
 // Fila de productos que se desliza de lado, como las vitrinas de las tiendas en línea.
-export default function Vitrina({ id, titulo, subtitulo, productos, cargando, enlace, etiqueta, icono, vacio, oscura = false }: VitrinaProps) {
+export default function Vitrina({ id, titulo, subtitulo, productos, cargando, enlace, etiqueta, fotos, vacio, oscura = false }: VitrinaProps) {
   const filaRef = useRef<HTMLUListElement | null>(null)
   const mover = (sentido: number) => {
     const fila = filaRef.current
@@ -59,10 +59,9 @@ export default function Vitrina({ id, titulo, subtitulo, productos, cargando, en
                 </Link>
               </li>
             }) : Array.from({ length: TARJETAS_VACIAS }, (_, index) => <li key={index} className="ini-card vacia" aria-hidden="true">
-              <span className="ini-card-img"><img src={icono} alt="" /></span>
+              <span className="ini-card-img"><img src={fotos[index % fotos.length]} alt="" loading="lazy" /></span>
               <span className="ini-chip">{etiqueta}</span>
-              <span className="ini-linea larga" />
-              <span className="ini-linea" />
+              <span className="ini-card-name">Próximamente</span>
               <span className="ini-linea precio" />
             </li>)}
           </ul>

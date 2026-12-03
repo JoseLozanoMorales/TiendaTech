@@ -115,9 +115,10 @@
   font-weight: 700; font-stretch: 108%; font-size: 18px;
   transition: background .2s, color .2s;
 }
-.ini-rack img { width: 52px; height: 52px; object-fit: contain; }
+.ini-rack-img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff; overflow: hidden; }
+.ini-rack img { width: 100%; height: 100%; object-fit: contain; transition: transform .3s; }
+.ini-rack a:hover img { transform: scale(1.06); }
 .ini-rack a:hover { background: var(--noche); color: var(--luz); }
-.ini-rack a:hover img { filter: invert(1); }
 
 
 
@@ -125,7 +126,6 @@
 .app-shell.dark .ini { background: #120826; color: var(--luz); }
 .app-shell.dark .ini-parts { background: #170b30; }
 .app-shell.dark .ini-rack, .app-shell.dark .ini-rack a { border-color: #2f1f55; }
-.app-shell.dark .ini-rack img { filter: invert(1); }
 
 /* Vitrinas de productos */
 .ini-vitrina { padding-block: clamp(20px, 3vw, 40px); }
@@ -158,15 +158,15 @@
 .ini-card { scroll-snap-align: start; background: #fff; border: 1px solid #e6dff8; border-radius: 18px; padding: 12px; transition: transform .2s, box-shadow .2s; }
 .ini-card:not(.vacia):hover { transform: translateY(-4px); box-shadow: 0 16px 36px #2a146024; }
 .ini-card > a, .ini-card.vacia { display: grid; gap: 8px; align-content: start; }
-.ini-card-img { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; background: #f4f1fb; overflow: hidden; margin-bottom: 4px; }
-.ini-card-img img { width: 80%; height: 80%; object-fit: contain; }
+.ini-card-img { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; background: #fff; overflow: hidden; margin-bottom: 4px; }
+.ini-card-img img { width: 100%; height: 100%; object-fit: contain; }
 .ini-card-img em { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; background: var(--noche); color: #fff; font-style: normal; font-size: 12px; font-weight: 700; }
 .ini-chip { justify-self: start; padding: 4px 10px; border-radius: 999px; background: #efe9ff; color: var(--violeta); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .ini-card-name { color: var(--tinta); font-weight: 700; font-size: 15px; line-height: 1.3; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ini-card-price { color: var(--violeta); font-size: 22px; font-weight: 800; font-stretch: 106%; }
 .ini-card-cta { color: var(--humo); font-size: 14px; font-weight: 600; }
 .ini-card:hover .ini-card-cta { color: var(--violeta); }
-.ini-card.vacia .ini-card-img img { width: 38%; height: 38%; opacity: .22; }
+.ini-card.vacia .ini-card-name { color: var(--humo); min-height: 0; }
 .ini-linea { display: block; height: 12px; width: 62%; border-radius: 6px; background: linear-gradient(90deg, #ece7f8 0%, #f6f3fd 50%, #ece7f8 100%); background-size: 200% 100%; animation: ini-brillo 1.6s ease-in-out infinite; }
 .ini-linea.larga { width: 92%; margin-top: 4px; }
 .ini-linea.precio { width: 40%; height: 20px; margin-top: 6px; }
@@ -199,13 +199,11 @@
 .ini-promo.catalogo .ini-promo-cta { color: var(--violeta); }
 
 .app-shell.dark .ini-card, .app-shell.dark .ini-promo.catalogo { background: #1a0e33; border-color: #2f1f55; }
-.app-shell.dark .ini-card-img { background: #241446; }
 .app-shell.dark .ini-card-name, .app-shell.dark .ini-promo.catalogo { color: var(--luz); }
 .app-shell.dark .ini-chip, .app-shell.dark .ini-promo.catalogo .ini-promo-tag { background: #2a1a50; color: var(--violeta-claro); }
 .app-shell.dark .ini-card-price, .app-shell.dark .ini-promo.catalogo .ini-promo-cta { color: var(--violeta-claro); }
 .app-shell.dark .ini-vitrina-head p, .app-shell.dark .ini-vitrina-vacia, .app-shell.dark .ini-card-cta, .app-shell.dark .ini-promo.catalogo > span:not(.ini-promo-tag) { color: var(--luz-suave); }
 .app-shell.dark .ini-linea { background: linear-gradient(90deg, #2a1a50 0%, #352262 50%, #2a1a50 100%); background-size: 200% 100%; }
-.app-shell.dark .ini-card.vacia .ini-card-img img { filter: invert(1); }
 
 @media (max-width: 1100px) {
   .ini-fila { grid-auto-columns: calc((100% - 2 * 16px) / 3.2); gap: 16px; }

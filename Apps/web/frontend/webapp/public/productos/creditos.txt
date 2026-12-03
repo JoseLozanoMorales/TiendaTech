@@ -1,0 +1,30 @@
+Fotos de Unsplash (https://unsplash.com/license): uso gratis, también en una tienda.
+Se les quitó el fondo y quedaron en blanco, 800x800 px.
+Original: https://images.unsplash.com/<codigo>
+
+audifonos-1.jpg | photo-1700087151960-178ea946e608
+audifonos-2.jpg | photo-1677086813101-496781a0f327
+disco-duro-1.jpg | photo-1531492746076-161ca9bcad58
+disco-duro-2.jpg | photo-1601737487795-dab272f52420
+enfriamiento-1.jpg | photo-1758578070283-a043877912f6
+enfriamiento-2.jpg | photo-1765824142326-8e9046b1f935
+fuente-poder-1.jpg | photo-1753557346289-7f7bd0576d05
+fuente-poder-2.jpg | photo-1754928864335-608149b7f6a9
+fuente-poder-3.jpg | photo-1723310437406-6232e12416db
+fuente-poder-4.jpg | photo-1716062890647-60feae0609d0
+gabinete-1.jpg | photo-1769773724495-5103f0ee108f
+gabinete-2.jpg | photo-1777138029247-9edd315f95a7
+gabinete-3.jpg | photo-1660855551740-4474188debdb
+memoria-ram-1.jpg | photo-1676554565685-3aeb5d7ad1b7
+memoria-ram-2.jpg | photo-1704175970187-1f7eaaa30312
+mouse-1.jpg | photo-1615663245857-ac93bb7c39e7
+mouse-2.jpg | photo-1605773527852-c546a8584ea3
+mouse-3.jpg | photo-1629429408209-1f912961dbd8
+placa-madre-1.jpg | photo-1712701815718-29f5fe510c0e
+procesador-1.jpg | photo-1591799264318-7e6ef8ddb7ea
+procesador-3.jpg | photo-1555617981-dac3880eac6e
+procesador-4.jpg | photo-1682068548081-50aa8b92c8c1
+ssd-1.jpg | photo-1669480380758-4b163a33f6f9
+ssd-2.jpg | photo-1677086586945-ef95ab632232
+tarjeta-grafica-1.jpg | photo-1762838362452-fea83ce9c34c
+teclado-1.jpg | photo-1618384887929-16ec33fab9ef

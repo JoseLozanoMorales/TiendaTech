@@ -25,12 +25,28 @@ const PASOS: Paso[] = [
   { titulo: 'Fuente de poder', categoria: 'Fuente de poder', enlace: 'Ver fuentes de poder', piezas: ['fuente_poder'], texto: 'Entrega energía estable a todo el equipo. Elige una con margen sobre el consumo total.' },
 ]
 
-const ICONOS: Record<string, string> = {
-  almacenamiento: 'Almacenamiento', cpu: 'chit', 'cpu cooler': 'Ventilador', cubierta: 'Case', 'fuente de poder': 'FuenteDePoder',
-  gpu: 'TarjetaGrafica', ram: 'Ram', motherboard: 'Motherboard', perifericos: 'Perifericos', accesorios: 'Mouse',
-}
 const normalizar = (value: unknown) => String(value ?? '').toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim()
-const icono = (nombre: unknown) => `/assets/Iconos/${ICONOS[normalizar(nombre)] ?? 'chit'}.png`
+
+// Fotos reales de cada tipo de pieza (public/productos), todas en fondo blanco y del mismo tamaño.
+const FOTOS_POR_TIPO: Record<string, string[]> = {
+  cpu: ['procesador-1', 'procesador-3', 'procesador-4'],
+  gpu: ['tarjeta-grafica-1'],
+  ram: ['memoria-ram-1', 'memoria-ram-2'],
+  motherboard: ['placa-madre-1'],
+  almacenamiento: ['ssd-1', 'disco-duro-1', 'ssd-2', 'disco-duro-2'],
+  'fuente de poder': ['fuente-poder-3', 'fuente-poder-2', 'fuente-poder-1', 'fuente-poder-4'],
+  cubierta: ['gabinete-1', 'gabinete-2', 'gabinete-3'],
+  'cpu cooler': ['enfriamiento-2', 'enfriamiento-1'],
+  perifericos: ['teclado-1', 'mouse-2', 'audifonos-2', 'mouse-1', 'audifonos-1', 'mouse-3'],
+  accesorios: ['mouse-3', 'audifonos-1', 'mouse-1'],
+}
+const rutaFoto = (archivo: string) => `${import.meta.env.BASE_URL}productos/${archivo}.jpg`
+const fotosDe = (tipo: string) => (FOTOS_POR_TIPO[normalizar(tipo)] ?? FOTOS_POR_TIPO.cpu).map(rutaFoto)
+const foto = (tipo: unknown) => fotosDe(String(tipo))[0]
+// Una foto de cada tipo, para las vitrinas que mezclan productos.
+const FOTOS_MEZCLA = ['gpu', 'cpu', 'ram', 'almacenamiento', 'perifericos', 'fuente de poder', 'cubierta', 'cpu cooler', 'motherboard', 'accesorios']
+  .map((tipo, index) => { const lista = fotosDe(tipo); return lista[index % lista.length] })
+const rotar = (lista: string[], desde: number) => lista.slice(desde).concat(lista.slice(0, desde))
 
 // Mientras la base no tenga categorías, la sección «Compra por pieza» igual muestra las piezas de la tienda.
 const CATEGORIAS_BASE: Row[] = ['CPU', 'GPU', 'RAM', 'Motherboard', 'Almacenamiento', 'Fuente de poder', 'Cubierta', 'CPU Cooler', 'Periféricos', 'Accesorios'].map((nombre) => ({ nombre }))
@@ -197,7 +213,7 @@ export default function InicioView() {
     </section>
 
     <Vitrina id="ini-ofertas" oscura titulo="Ofertas de la semana" subtitulo="Precios rebajados por tiempo limitado." productos={[]} cargando={false}
-      enlace="/catalogo" etiqueta="Oferta" icono={icono('gpu')} vacio="Pronto publicaremos las ofertas de la semana." />
+      enlace="/catalogo" etiqueta="Oferta" fotos={FOTOS_MEZCLA} vacio="Pronto publicaremos las ofertas de la semana." />
 
     <section className="ini-section ini-parts" aria-labelledby="ini-parts-title">
       <div className="ini-wrap">
@@ -206,7 +222,7 @@ export default function InicioView() {
           {(categorias.length ? categorias : CATEGORIAS_BASE).map((row) => {
             const id = rowId(row, 'id', 'id_categoria')
             const nombre = String(field(row, 'nombre') || 'Categoría')
-            return <li key={id || nombre}><Link to={id ? `/catalogo?categoria=${id}` : '/catalogo'}><img src={icono(nombre)} alt="" /><span>{nombre}</span></Link></li>
+            return <li key={id || nombre}><Link to={id ? `/catalogo?categoria=${id}` : '/catalogo'}><span className="ini-rack-img"><img src={foto(nombre)} alt="" loading="lazy" /></span><span>{nombre}</span></Link></li>
           })}
         </ul>
       </div>
@@ -230,14 +246,14 @@ export default function InicioView() {
     </section>
 
     <Vitrina id="ini-vendidos" titulo="Lo más vendido" subtitulo="Lo que más se llevan nuestros clientes." productos={vendidos} cargando={cargando}
-      enlace="/catalogo" etiqueta="Más vendido" icono={icono('cpu')} vacio="Aquí aparecerán los productos más vendidos." />
+      enlace="/catalogo" etiqueta="Más vendido" fotos={rotar(FOTOS_MEZCLA, 3)} vacio="Aquí aparecerán los productos más vendidos." />
 
     {SECCIONES_CATEGORIA.map((seccion) => <Vitrina key={seccion.categoria} id={`ini-cat-${normalizar(seccion.categoria).replace(/\W+/g, '-')}`}
       titulo={seccion.titulo} subtitulo={seccion.subtitulo} productos={porCategoria[seccion.categoria] ?? []} cargando={cargando}
-      enlace={enlaceCategoria(seccion.categoria)} etiqueta={seccion.etiqueta} icono={icono(seccion.categoria)}
+      enlace={enlaceCategoria(seccion.categoria)} etiqueta={seccion.etiqueta} fotos={fotosDe(seccion.categoria)}
       vacio={seccion.vacio} oscura={seccion.oscura} />)}
 
     <Vitrina id="ini-new" titulo="Recién llegados" subtitulo="Lo último que entró a la tienda." productos={productos} cargando={cargando}
-      enlace="/catalogo" etiqueta="Nuevo" icono={icono('ram')} vacio="Todavía no hay productos publicados." />
+      enlace="/catalogo" etiqueta="Nuevo" fotos={rotar(FOTOS_MEZCLA, 6)} vacio="Todavía no hay productos publicados." />
   </div>
 }
