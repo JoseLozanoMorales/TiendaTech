@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
-import { field, imageFallback, money, productId, productImage, productName, productPrice, Row, rowId } from './shared'
+import { field, Row, rowId } from './shared'
 import type { PcScene } from './inicio/pcScene'
+import Vitrina from './inicio/Vitrina'
 import '../inicio.css'
 
 interface Paso {
@@ -31,6 +32,16 @@ const ICONOS: Record<string, string> = {
 const normalizar = (value: unknown) => String(value ?? '').toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim()
 const icono = (nombre: unknown) => `/assets/Iconos/${ICONOS[normalizar(nombre)] ?? 'chit'}.png`
 
+// Mientras la base no tenga categorías, la sección «Compra por pieza» igual muestra las piezas de la tienda.
+const CATEGORIAS_BASE: Row[] = ['CPU', 'GPU', 'RAM', 'Motherboard', 'Almacenamiento', 'Fuente de poder', 'Cubierta', 'CPU Cooler', 'Periféricos', 'Accesorios'].map((nombre) => ({ nombre }))
+
+// Vitrinas por categoría, en el orden en que se muestran.
+const SECCIONES_CATEGORIA = [
+  { categoria: 'GPU', titulo: 'Tarjetas gráficas', subtitulo: 'Para jugar, editar video y modelar en 3D.', etiqueta: 'Tarjeta gráfica', vacio: 'Todavía no hay tarjetas gráficas publicadas.', oscura: false },
+  { categoria: 'CPU', titulo: 'Procesadores', subtitulo: 'El cerebro de tu equipo.', etiqueta: 'Procesador', vacio: 'Todavía no hay procesadores publicados.', oscura: true },
+  { categoria: 'Periféricos', titulo: 'Periféricos', subtitulo: 'Teclados, mouse y audífonos para tu escritorio.', etiqueta: 'Periférico', vacio: 'Todavía no hay periféricos publicados.', oscura: false },
+]
+
 // Tramos del recorrido con la rueda: presentación, siete piezas y cierre.
 const INICIO = 0.1
 const FIN = 0.9
@@ -49,14 +60,30 @@ export default function InicioView() {
   const [modelo, setModelo] = useState<'cargando' | 'listo' | 'sin3d'>('cargando')
   const [categorias, setCategorias] = useState<Row[]>([])
   const [productos, setProductos] = useState<Row[]>([])
-  const [cargandoProductos, setCargandoProductos] = useState(true)
+  const [vendidos, setVendidos] = useState<Row[]>([])
+  const [porCategoria, setPorCategoria] = useState<Record<string, Row[]>>({})
+  const [cargando, setCargando] = useState(true)
 
+  // Cada vitrina carga por su lado: si una falla, las demás se muestran igual.
   useEffect(() => {
-    void api<Row[]>('/api/categorias').then((rows) => setCategorias(Array.isArray(rows) ? rows : [])).catch(() => setCategorias([]))
-    void api<Row[]>('/api/productos?page=0&size=8')
-      .then((rows) => setProductos(Array.isArray(rows) ? rows : []))
-      .catch(() => setProductos([]))
-      .finally(() => setCargandoProductos(false))
+    let vigente = true
+    const lista = (path: string) => api<Row[]>(path).then((rows) => Array.isArray(rows) ? rows : []).catch(() => [] as Row[])
+    const cargar = async () => {
+      const [cats, nuevos, masVendidos] = await Promise.all([lista('/api/categorias'), lista('/api/productos?page=0&size=10'), lista('/api/productos/mas-vendidos?limite=10')])
+      if (!vigente) return
+      setCategorias(cats)
+      setProductos(nuevos)
+      setVendidos(masVendidos)
+      const ids = new Map(cats.map((row) => [normalizar(field(row, 'nombre')), rowId(row, 'id', 'id_categoria')]))
+      const filas = await Promise.all(SECCIONES_CATEGORIA.map(async ({ categoria }) => {
+        const id = ids.get(normalizar(categoria))
+        return [categoria, id ? await lista(`/api/productos/por-categoria?categoriaId=${id}&page=0&size=10`) : []] as const
+      }))
+      if (!vigente) return
+      setPorCategoria(Object.fromEntries(filas))
+    }
+    void cargar().finally(() => { if (vigente) setCargando(false) })
+    return () => { vigente = false }
   }, [])
 
   const categoriaId = useMemo(() => {
@@ -169,42 +196,48 @@ export default function InicioView() {
       </div>
     </section>
 
-    {categorias.length > 0 && <section className="ini-section ini-parts" aria-labelledby="ini-parts-title">
+    <Vitrina id="ini-ofertas" oscura titulo="Ofertas de la semana" subtitulo="Precios rebajados por tiempo limitado." productos={[]} cargando={false}
+      enlace="/catalogo" etiqueta="Oferta" icono={icono('gpu')} vacio="Pronto publicaremos las ofertas de la semana." />
+
+    <section className="ini-section ini-parts" aria-labelledby="ini-parts-title">
       <div className="ini-wrap">
         <h2 id="ini-parts-title">Compra por pieza</h2>
         <ul className="ini-rack">
-          {categorias.map((row) => {
+          {(categorias.length ? categorias : CATEGORIAS_BASE).map((row) => {
             const id = rowId(row, 'id', 'id_categoria')
             const nombre = String(field(row, 'nombre') || 'Categoría')
-            return <li key={id || nombre}><Link to={`/catalogo?categoria=${id}`}><img src={icono(nombre)} alt="" /><span>{nombre}</span></Link></li>
+            return <li key={id || nombre}><Link to={id ? `/catalogo?categoria=${id}` : '/catalogo'}><img src={icono(nombre)} alt="" /><span>{nombre}</span></Link></li>
           })}
         </ul>
       </div>
-    </section>}
+    </section>
 
-    <section className="ini-section ini-new" aria-labelledby="ini-new-title">
-      <div className="ini-wrap">
-        <div className="ini-head">
-          <h2 id="ini-new-title">Recién llegados</h2>
-          {productos.length > 0 && <Link className="ini-link dark" to="/catalogo">Ver todo el catálogo</Link>}
-        </div>
-        {cargandoProductos ? <p className="ini-note" role="status">Cargando productos…</p>
-          : productos.length ? <ul className="ini-products">
-            {productos.map((product) => <li key={productId(product)}>
-              <Link to={`/producto/${productId(product)}`}>
-                <img src={productImage(product)} alt="" onError={imageFallback} />
-                <span className="ini-product-cat">{String(field(product, 'categoria', 'categoria_nombre', 'nombre_categoria') || 'Componente')}</span>
-                <span className="ini-product-name">{productName(product)}</span>
-                <strong>{money(productPrice(product))}</strong>
-              </Link>
-            </li>)}
-          </ul>
-          : <div className="ini-empty">
-            <p>Todavía no hay productos publicados.</p>
-            <p>Mientras tanto, prueba el armador: eliges tus piezas y te dice si la configuración queda equilibrada.</p>
-            <Link className="ini-btn" to="/armado">Abrir el armador</Link>
-          </div>}
+    <section className="ini-promos" aria-label="Accesos rápidos">
+      <div className="ini-wrap ini-promos-grid">
+        <Link className="ini-promo armador" to="/armado">
+          <span className="ini-promo-tag">Armador</span>
+          <strong>¿No sabes qué elegir?</strong>
+          <span>Escoge tus piezas y te decimos si tu PC queda equilibrada.</span>
+          <span className="ini-promo-cta">Probar el armador</span>
+        </Link>
+        <Link className="ini-promo catalogo" to="/catalogo">
+          <span className="ini-promo-tag">Catálogo</span>
+          <strong>Todo para tu setup</strong>
+          <span>Componentes, periféricos y accesorios en un solo lugar.</span>
+          <span className="ini-promo-cta">Ver el catálogo</span>
+        </Link>
       </div>
     </section>
+
+    <Vitrina id="ini-vendidos" titulo="Lo más vendido" subtitulo="Lo que más se llevan nuestros clientes." productos={vendidos} cargando={cargando}
+      enlace="/catalogo" etiqueta="Más vendido" icono={icono('cpu')} vacio="Aquí aparecerán los productos más vendidos." />
+
+    {SECCIONES_CATEGORIA.map((seccion) => <Vitrina key={seccion.categoria} id={`ini-cat-${normalizar(seccion.categoria).replace(/\W+/g, '-')}`}
+      titulo={seccion.titulo} subtitulo={seccion.subtitulo} productos={porCategoria[seccion.categoria] ?? []} cargando={cargando}
+      enlace={enlaceCategoria(seccion.categoria)} etiqueta={seccion.etiqueta} icono={icono(seccion.categoria)}
+      vacio={seccion.vacio} oscura={seccion.oscura} />)}
+
+    <Vitrina id="ini-new" titulo="Recién llegados" subtitulo="Lo último que entró a la tienda." productos={productos} cargando={cargando}
+      enlace="/catalogo" etiqueta="Nuevo" icono={icono('ram')} vacio="Todavía no hay productos publicados." />
   </div>
 }
