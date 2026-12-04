@@ -1,0 +1,54 @@
+name: Desplegar en servidor de casa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: servidor-casa
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Desplegar TiendaTech
+    runs-on: [self-hosted, casa, tiendatech]
+    timeout-minutes: 30
+    env:
+      DESTINO: /srv/apps/tiendatech
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Copiar código al servidor
+        run: |
+          # Se conservan los archivos propios del servidor (.env y el compose del servidor)
+          rsync -a --delete \
+            --exclude '.git/' \
+            --exclude '.env' \
+            --exclude 'docker-compose.servidor.yml' \
+            --exclude 'despliegue.log' \
+            ./ "$DESTINO/"
+
+      - name: Levantar contenedores
+        working-directory: /srv/apps/tiendatech
+        run: |
+          echo "=== $(date '+%F %T') despliegue ${GITHUB_SHA::7} ===" >> despliegue.log
+          docker compose -f docker-compose.yml -f docker-compose.servidor.yml up -d --build --remove-orphans 2>&1 | tee -a despliegue.log
+
+      - name: Revisar estado
+        working-directory: /srv/apps/tiendatech
+        run: |
+          sleep 20
+          docker compose -f docker-compose.yml -f docker-compose.servidor.yml ps
+          if docker compose -f docker-compose.yml -f docker-compose.servidor.yml ps --format '{{.State}}' | grep -qiE 'exited|dead|restarting'; then
+            echo "Hay contenedores caídos" ; exit 1
+          fi
+
+      - name: Limpiar imágenes viejas
+        if: always()
+        run: docker image prune -f
