@@ -168,10 +168,14 @@ public class JdbcMetodoPagoRepository implements MetodoPagoRepository {
     }
 
     private static String enmascarar(String numeroTarjeta) {
-        if (numeroTarjeta == null || numeroTarjeta.length() <= 4) {
-            return numeroTarjeta;
+        if (numeroTarjeta == null || numeroTarjeta.isBlank()) {
+            return "";
         }
-        return "*".repeat(numeroTarjeta.length() - 4)
-                + numeroTarjeta.substring(numeroTarjeta.length() - 4);
+        String limpio = numeroTarjeta.replaceAll("\\D", "");
+        if (limpio.length() <= 4) {
+            return "*".repeat(limpio.length());
+        }
+        return "*".repeat(limpio.length() - 4)
+                + limpio.substring(limpio.length() - 4);
     }
 }
