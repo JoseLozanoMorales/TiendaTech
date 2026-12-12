@@ -171,7 +171,7 @@ public class JdbcMetodoPagoRepository implements MetodoPagoRepository {
         if (numeroTarjeta == null || numeroTarjeta.length() <= 4) {
             return numeroTarjeta;
         }
-        return "*".repeat(numeroTarjeta.length() - 4)
-                + numeroTarjeta.substring(numeroTarjeta.length() - 4);
+        String ultimos = numeroTarjeta.substring(numeroTarjeta.length() - 4);
+        return "**** **** **** " + ultimos;
     }
 }
