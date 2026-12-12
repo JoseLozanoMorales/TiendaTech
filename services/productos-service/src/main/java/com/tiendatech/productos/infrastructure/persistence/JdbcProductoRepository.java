@@ -258,10 +258,13 @@ public class JdbcProductoRepository implements ProductoRepository {
     }
 
     private static void validarImagen(ImagenProducto imagen) {
-        if (imagen == null || imagen.estaVacia()) throw new IllegalArgumentException("La imagen esta vacia");
+        if (imagen == null || imagen.estaVacia())
+            throw new IllegalArgumentException("La imagen está vacía. Selecciona un archivo antes de subirlo");
         String mime = mimeType(imagen);
-        if (!mime.startsWith("image/")) throw new IllegalArgumentException("Solo se permiten imagenes");
-        if (imagen.pesoBytes() > 8L * 1024 * 1024) throw new IllegalArgumentException("La imagen supera 8 MB");
+        if (!mime.startsWith("image/"))
+            throw new IllegalArgumentException("Solo se permiten archivos de imagen (por ejemplo JPG, PNG o WEBP). El archivo enviado es de tipo " + mime);
+        if (imagen.pesoBytes() > 8L * 1024 * 1024)
+            throw new IllegalArgumentException("La imagen supera el máximo de 8 MB. Redúcela o comprímela antes de subirla");
     }
 
     private static String mimeType(ImagenProducto imagen) {
