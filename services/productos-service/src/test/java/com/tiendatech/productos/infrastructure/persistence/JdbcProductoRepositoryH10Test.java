@@ -1,6 +1,7 @@
 package com.tiendatech.productos.infrastructure.persistence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tiendatech.productos.domain.ImagenProducto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -25,6 +27,33 @@ class JdbcProductoRepositoryH10Test {
     void setUp() {
         jdbc = mock(JdbcTemplate.class);
         repository = new JdbcProductoRepository(jdbc, new ObjectMapper());
+    }
+
+    @Test
+    void imagenConFormatoNoPermitidoExplicaQueCorregir() {
+        var pdf = new ImagenProducto(new byte[]{1, 2, 3}, "application/pdf", 3);
+
+        assertThatThrownBy(() -> repository.agregarImagen(7, pdf, "ficha", false))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Solo se permiten archivos de imagen (por ejemplo JPG, PNG o WEBP). El archivo enviado es de tipo application/pdf");
+    }
+
+    @Test
+    void imagenVaciaPideSeleccionarUnArchivo() {
+        var vacia = new ImagenProducto(new byte[0], "image/png", 0);
+
+        assertThatThrownBy(() -> repository.agregarImagen(7, vacia, "portada", true))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Selecciona un archivo");
+    }
+
+    @Test
+    void imagenMayorA8MbPideReducirla() {
+        var grande = new ImagenProducto(new byte[]{1, 2, 3}, "image/png", 8L * 1024 * 1024 + 1);
+
+        assertThatThrownBy(() -> repository.agregarImagen(7, grande, "portada", true))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("La imagen supera el máximo de 8 MB. Redúcela o comprímela antes de subirla");
     }
 
     @Test
