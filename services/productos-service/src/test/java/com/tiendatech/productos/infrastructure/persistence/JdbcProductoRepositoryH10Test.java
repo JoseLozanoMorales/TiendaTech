@@ -48,6 +48,15 @@ class JdbcProductoRepositoryH10Test {
     }
 
     @Test
+    void imagenMayorA8MbPideReducirla() {
+        var grande = new ImagenProducto(new byte[]{1, 2, 3}, "image/png", 8L * 1024 * 1024 + 1);
+
+        assertThatThrownBy(() -> repository.agregarImagen(7, grande, "portada", true))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("La imagen supera el máximo de 8 MB. Redúcela o comprímela antes de subirla");
+    }
+
+    @Test
     void masVendidosEnriqueceRankingSinConsultarElEsquemaVentas() {
         when(jdbc.queryForList(anyString(), any(Object[].class))).thenReturn(List.of(
                 Map.of("productoId", 7L, "nombre", "CPU", "precio", 100)));
